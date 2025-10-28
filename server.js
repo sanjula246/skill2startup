@@ -47,7 +47,7 @@ async function generateBusinessIdeas(fourPsData, requestedCount = 10) {
     const prompt = `Create exactly ${requestedCount} innovative business ideas for someone in Sri Lanka with these details:
 
 PASSION: ${fourPsData.passion}
-PAIN: ${fourPsData.pain}  
+PAIN: ${fourPsData.pain}
 PROFESSION: ${fourPsData.profession}
 PEN: ${fourPsData.pen}
 
@@ -80,7 +80,7 @@ Steps: [First step]
 Continue this pattern for all ${requestedCount} ideas (IDEA 1 through IDEA ${requestedCount}).`;
 
     console.log(`🚀 Generating ${requestedCount} ideas using Groq AI...`);
-    
+
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -91,11 +91,11 @@ Continue this pattern for all ${requestedCount} ideas (IDEA 1 through IDEA ${req
         model: "llama3-8b-8192",
         messages: [
           {
-            role: "system", 
+            role: "system",
             content: "You are an expert business consultant specializing in Sri Lankan market. Always provide practical, actionable business ideas. Generate exactly the requested number of ideas."
           },
           {
-            role: "user", 
+            role: "user",
             content: prompt
           }
         ],
@@ -166,7 +166,7 @@ Lifestyle: [one sentence description]
 
 PAIN_POINTS:
 1. [specific pain point]
-2. [specific pain point]  
+2. [specific pain point]
 3. [specific pain point]
 4. [specific pain point]
 
@@ -362,7 +362,7 @@ Focus on real companies in Sri Lanka and genuine competitive advantages.`;
   }
 }
 
-// Enhanced Market Analysis with Groq AI  
+// Enhanced Market Analysis with Groq AI
 async function generateMarketAnalysis(businessIdea, industry, targetMarket) {
   try {
     if (!process.env.GROQ_API_KEY) {
@@ -467,7 +467,7 @@ Focus on Sri Lankan market realities and specific data where possible.`;
 // Parse functions for the enhanced AI responses
 function parseCustomerAnalysis(content) {
   const analysis = {};
-  
+
   // Parse Demographics
   const demographics = {};
   demographics.ageRange = extractValue(content, 'Age') || '25-45 years';
@@ -516,7 +516,7 @@ function parseCustomerAnalysis(content) {
 
   // Parse Customer Avatars
   analysis.customerAvatars = [];
-  
+
   // Avatar 1
   const avatar1 = {
     name: extractValue(content, 'AVATAR_1.*?Name') || 'Priya Perera',
@@ -530,7 +530,7 @@ function parseCustomerAnalysis(content) {
   };
   analysis.customerAvatars.push(avatar1);
 
-  // Avatar 2  
+  // Avatar 2
   const avatar2 = {
     name: extractValue(content, 'AVATAR_2.*?Name') || 'Rajesh Silva',
     age: extractValue(content, 'AVATAR_2.*?Age') || '28',
@@ -555,7 +555,7 @@ function parseCustomerAnalysis(content) {
 
 function parseCompetitorAnalysis(content) {
   const analysis = {};
-  
+
   // Parse Direct Competitors
   analysis.directCompetitors = [];
   for (let i = 1; i <= 3; i++) {
@@ -631,7 +631,7 @@ function parseCompetitorAnalysis(content) {
 
 function parseMarketAnalysis(content) {
   const analysis = {};
-  
+
   // Parse Market Size
   analysis.marketSize = {
     totalMarket: extractValue(content, 'Total_Market') || 'LKR 500 million annually in Sri Lanka',
@@ -783,7 +783,7 @@ function generateFallbackCustomerAnalysis(businessIdea, targetMarket) {
         challenges: "Finding reliable services that fit her busy schedule"
       },
       {
-        name: "Rajesh Silva", 
+        name: "Rajesh Silva",
         age: "28",
         job: "Software Developer",
         income: "LKR 120,000",
@@ -912,15 +912,16 @@ function generateFallbackMarketAnalysis(businessIdea, industry, targetMarket) {
 // Parse the simpler format (existing function, enhanced)
 function parseSimpleFormat(content, expectedCount) {
   const ideas = [];
-  
+  const timestamp = Date.now();
+
   for (let i = 1; i <= expectedCount; i++) {
     const ideaPattern = new RegExp(`IDEA ${i}([\\s\\S]*?)(?=IDEA ${i + 1}|$)`, 'i');
     const match = content.match(ideaPattern);
-    
+
     if (match) {
       const ideaBlock = match[1];
       const idea = {
-        id: i,
+        id: `${timestamp}-${i}`,
         name: extractValue(ideaBlock, 'Name') || `Business Idea ${i}`,
         title: extractValue(ideaBlock, 'Name') || `Business Idea ${i}`,
         description: extractValue(ideaBlock, 'Description') || 'Innovative business opportunity',
@@ -930,14 +931,14 @@ function parseSimpleFormat(content, expectedCount) {
         startupCost: extractValue(ideaBlock, 'Cost') || `LKR ${50000 + (i * 25000)}`,
         firstSteps: extractValue(ideaBlock, 'Steps') || 'Research and plan your business'
       };
-      
+
       ideas.push(idea);
       console.log(`✅ Parsed IDEA ${i}: ${idea.name}`);
     } else {
       console.log(`⚠️ Could not find IDEA ${i} in response`);
     }
   }
-  
+
   return ideas;
 }
 
@@ -1023,8 +1024,9 @@ function generateGuaranteedIdeas(fourPsData, startIndex = 0, count = 10) {
     }
   ];
 
+  const timestamp = Date.now();
   return templates.slice(0, count).map((template, index) => ({
-    id: startIndex + index + 1,
+    id: `${timestamp}-${startIndex + index + 1}`,
     name: template.name,
     title: template.name,
     description: template.description,
@@ -1047,13 +1049,13 @@ const validateUserExists = (userId) => {
         reject(new Error('Database error during user validation'));
         return;
       }
-      
+
       if (!user) {
         console.error(`❌ User not found: ${userId}`);
         reject(new Error(`User with ID ${userId} not found`));
         return;
       }
-      
+
       console.log(`✅ User validated: ${userId}`);
       resolve(user);
     });
@@ -1064,8 +1066,8 @@ const validateUserExists = (userId) => {
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
+  res.json({
+    status: 'OK',
     message: 'Skill2Startup API is running',
     timestamp: new Date().toISOString(),
     database: 'Connected',
@@ -1089,7 +1091,7 @@ app.get('/api/debug/database', (req, res) => {
       checks.database = 'Error: ' + err.message;
       return res.json(checks);
     }
-    
+
     checks.database = 'Connected';
 
     db.all(`SELECT name FROM sqlite_master WHERE type='table'`, (err, tables) => {
@@ -1116,7 +1118,7 @@ app.get('/api/debug/database', (req, res) => {
 
 app.get('/api/debug/user/:userId', (req, res) => {
   const userId = parseInt(req.params.userId);
-  
+
   if (isNaN(userId)) {
     return res.status(400).json({ error: 'Invalid user ID' });
   }
@@ -1129,8 +1131,8 @@ app.get('/api/debug/user/:userId', (req, res) => {
 
     if (!user) {
       db.all('SELECT id, name, email FROM users', (err, allUsers) => {
-        return res.json({ 
-          exists: false, 
+        return res.json({
+          exists: false,
           message: 'User not found',
           availableUsers: allUsers || []
         });
@@ -1154,7 +1156,7 @@ app.post('/api/debug/create-test-user', (req, res) => {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
-    res.json({ 
+    res.json({
       message: 'Test user created',
       user: { id: 999, name: 'Test User', email: 'test@example.com' }
     });
@@ -1258,13 +1260,13 @@ app.get('/api/user/:userId', (req, res) => {
       if (err) {
         console.error('Freedom data fetch error:', err);
       }
-      
+
       const ideasQuery = 'SELECT * FROM business_ideas WHERE user_id = ? ORDER BY created_at DESC LIMIT 1';
       db.get(ideasQuery, [userId], (err, ideasData) => {
         if (err) {
           console.error('Ideas data fetch error:', err);
         }
-        
+
         const userData = {
           id: user.id,
           name: user.name,
@@ -1286,8 +1288,8 @@ app.get('/api/user/:userId', (req, res) => {
 app.post('/api/freedom/calculate', (req, res) => {
   const { userId, food, utilities, transport, medical, internet, clothing, other, monthlyIncome } = req.body;
 
-  if (!userId || food === undefined || utilities === undefined || transport === undefined || 
-      medical === undefined || internet === undefined || clothing === undefined || 
+  if (!userId || food === undefined || utilities === undefined || transport === undefined ||
+      medical === undefined || internet === undefined || clothing === undefined ||
       other === undefined || monthlyIncome === undefined) {
     return res.status(400).json({ error: 'All fields are required' });
   }
@@ -1303,12 +1305,12 @@ app.post('/api/freedom/calculate', (req, res) => {
   const incomeGap = freedomNumber - monthlyIncome;
 
   const query = `
-    INSERT INTO freedom_calculations 
+    INSERT INTO freedom_calculations
     (user_id, monthly_income, food, utilities, transport, medical, internet, clothing, other, total_expenses, freedom_number)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `;
 
-  db.run(query, [userId, monthlyIncome, food, utilities, transport, medical, internet, clothing, other, totalExpenses, freedomNumber], 
+  db.run(query, [userId, monthlyIncome, food, utilities, transport, medical, internet, clothing, other, totalExpenses, freedomNumber],
     function(err) {
       if (err) {
         console.error('Freedom calculation save error:', err);
@@ -1322,7 +1324,7 @@ app.post('/api/freedom/calculate', (req, res) => {
         freedomNumber: Math.round(freedomNumber),
         monthlyIncome: Math.round(monthlyIncome),
         incomeGap: Math.round(incomeGap),
-        message: incomeGap > 0 
+        message: incomeGap > 0
           ? `You need LKR ${Math.round(incomeGap).toLocaleString()} more per month to achieve financial freedom`
           : 'Congratulations! You\'ve achieved your freedom number'
       });
@@ -1470,7 +1472,7 @@ app.post('/api/ideas/generate', async (req, res) => {
   try {
     const fourPsData = { passion: passion.trim(), pain: pain.trim(), profession: profession.trim(), pen: pen.trim() };
     console.log(`🚀 Generating ${requestedCount} business ideas for user ${userId} using Groq AI...`);
-    
+
     const generatedIdeas = await generateBusinessIdeas(fourPsData, requestedCount);
 
     const query = `
@@ -1478,7 +1480,7 @@ app.post('/api/ideas/generate', async (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?)
     `;
 
-    db.run(query, [userId, passion.trim(), pain.trim(), profession.trim(), pen.trim(), JSON.stringify(generatedIdeas)], 
+    db.run(query, [userId, passion.trim(), pain.trim(), profession.trim(), pen.trim(), JSON.stringify(generatedIdeas)],
       function(err) {
         if (err) {
           console.error('Ideas save error:', err);
@@ -1499,7 +1501,7 @@ app.post('/api/ideas/generate', async (req, res) => {
 
   } catch (error) {
     console.error('Ideas generation error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to generate business ideas',
       details: process.env.NODE_ENV === 'development' ? error.message : 'Please try again later'
     });
@@ -1551,8 +1553,8 @@ app.post('/api/evaluation/select-ideas', async (req, res) => {
   const { userId, selectedIdeas } = req.body;
 
   console.log('📥 RECEIVED REQUEST TO SAVE SELECTED IDEAS');
-  console.log('📋 Request body:', { 
-    userId, 
+  console.log('📋 Request body:', {
+    userId,
     selectedIdeasCount: selectedIdeas ? selectedIdeas.length : 0,
     selectedIdeasType: typeof selectedIdeas,
     hasSelectedIdeas: !!selectedIdeas
@@ -1603,7 +1605,7 @@ app.post('/api/evaluation/select-ideas', async (req, res) => {
         whyItFits: idea.whyItFits || 'Based on your unique 4Ps profile',
         firstSteps: idea.firstSteps || 'Research and plan your business'
       };
-      
+
       console.log(`📋 Cleaned idea ${index + 1}:`, { id: cleanedIdea.id, name: cleanedIdea.name });
       return cleanedIdea;
     });
@@ -1616,7 +1618,7 @@ app.post('/api/evaluation/select-ideas', async (req, res) => {
     const saveSelectedIdeas = () => {
       return new Promise((resolve, reject) => {
         const query = `INSERT OR REPLACE INTO selected_ideas (user_id, selected_ideas, created_at) VALUES (?, ?, datetime('now'))`;
-        
+
         console.log('💾 EXECUTING DATABASE QUERY...');
 
         db.run(query, [userIdInt, selectedIdeasJson], function(err) {
@@ -1643,7 +1645,7 @@ app.post('/api/evaluation/select-ideas', async (req, res) => {
     const result = await saveSelectedIdeas();
 
     console.log('🎉 SUCCESS: Selected ideas saved successfully');
-    
+
     const response = {
       message: 'Selected ideas saved successfully',
       selectedIdeas: cleanedSelectedIdeas,
@@ -1658,10 +1660,10 @@ app.post('/api/evaluation/select-ideas', async (req, res) => {
 
   } catch (error) {
     console.error('❌ OPERATION FAILED:', error);
-    
+
     let statusCode = 500;
     let errorMessage = 'Failed to save selected ideas';
-    
+
     if (error.message.includes('not found')) {
       statusCode = 404;
       errorMessage = 'User not found. Please log out and log in again.';
@@ -1673,7 +1675,7 @@ app.post('/api/evaluation/select-ideas', async (req, res) => {
       errorMessage = 'Database constraint violation. Please check your data.';
     }
 
-    res.status(statusCode).json({ 
+    res.status(statusCode).json({
       error: errorMessage,
       details: process.env.NODE_ENV === 'development' ? error.message : undefined,
       code: error.code,
@@ -1695,16 +1697,16 @@ app.get('/api/evaluation/selected-ideas/:userId', (req, res) => {
   validateUserExists(userId)
     .then(() => {
       console.log('✅ User validation passed, fetching selected ideas');
-      
+
       const query = 'SELECT * FROM selected_ideas WHERE user_id = ? ORDER BY created_at DESC LIMIT 1';
-      
+
       console.log('💾 EXECUTING QUERY:', query);
       console.log('📋 Parameters:', [userId]);
 
       db.get(query, [userId], (err, data) => {
         if (err) {
           console.error('❌ DATABASE FETCH ERROR:', err);
-          return res.status(500).json({ 
+          return res.status(500).json({
             error: 'Database error while fetching selected ideas',
             details: err.message
           });
@@ -1712,7 +1714,7 @@ app.get('/api/evaluation/selected-ideas/:userId', (req, res) => {
 
         if (!data) {
           console.log('⚠️ NO SELECTED IDEAS FOUND FOR USER:', userId);
-          return res.json({ 
+          return res.json({
             selectedIdeas: [],
             count: 0,
             message: 'No selected ideas found'
@@ -1726,7 +1728,7 @@ app.get('/api/evaluation/selected-ideas/:userId', (req, res) => {
           console.log('📋 Count:', selectedIdeas.length);
         } catch (parseError) {
           console.error('❌ ERROR PARSING SELECTED IDEAS:', parseError);
-          return res.status(500).json({ 
+          return res.status(500).json({
             error: 'Error parsing selected ideas data',
             details: parseError.message
           });
@@ -1745,7 +1747,7 @@ app.get('/api/evaluation/selected-ideas/:userId', (req, res) => {
     })
     .catch((error) => {
       console.error('❌ USER VALIDATION FAILED:', error);
-      res.status(404).json({ 
+      res.status(404).json({
         error: 'User not found',
         details: error.message
       });
@@ -1767,10 +1769,10 @@ app.post('/api/evaluation/evaluate', async (req, res) => {
 
   const evaluatedIdeas = evaluations.map(evaluation => {
     const { idea, scores } = evaluation;
-    
-    const totalScore = scores.marketDemand + scores.scalability + scores.personalInterest + 
+
+    const totalScore = scores.marketDemand + scores.scalability + scores.personalInterest +
                       scores.startupCost + scores.riskLevel;
-    
+
     return {
       ...idea,
       evaluation: scores,
@@ -1795,7 +1797,7 @@ app.post('/api/evaluation/evaluate', async (req, res) => {
 
     console.log(`✅ Evaluated and saved ${evaluatedIdeas.length} ideas for user ${userId}`);
     console.log(`🏆 Best idea: "${bestIdea.name}" with score ${bestIdea.totalScore}/${bestIdea.maxScore}`);
-    
+
     res.json({
       message: 'Ideas evaluated successfully',
       evaluatedIdeas: evaluatedIdeas,
@@ -1882,7 +1884,7 @@ app.post('/api/customer-analysis/analyze', async (req, res) => {
 
   } catch (error) {
     console.error('Customer analysis error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to analyze customers',
       details: process.env.NODE_ENV === 'development' ? error.message : 'Please try again later'
     });
@@ -1965,7 +1967,7 @@ app.post('/api/competitor-analysis/analyze', async (req, res) => {
 
   } catch (error) {
     console.error('Competitor analysis error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to analyze competitors',
       details: process.env.NODE_ENV === 'development' ? error.message : 'Please try again later'
     });
@@ -2048,7 +2050,7 @@ app.post('/api/market-analysis/analyze', async (req, res) => {
 
   } catch (error) {
     console.error('Market analysis error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to analyze market',
       details: process.env.NODE_ENV === 'development' ? error.message : 'Please try again later'
     });
@@ -2183,7 +2185,7 @@ app.post('/api/business-plan/generate', async (req, res) => {
       },
       businessDescription: {
         selectedIdea: bestIdea,
-        whyChosen: bestIdea.evaluation ? 
+        whyChosen: bestIdea.evaluation ?
           `Scored ${bestIdea.totalScore}/${bestIdea.maxScore} in evaluation matrix based on market demand, scalability, personal interest, startup cost, and risk level.` :
           'Selected based on alignment with personal profile and market opportunity.',
         businessModel: 'Service/Product-based business model focused on solving customer problems',
@@ -2230,7 +2232,7 @@ app.post('/api/business-plan/generate', async (req, res) => {
         revenueModel: 'Direct sales/service fees with potential for recurring revenue',
         profitMargin: '30-40% target margin after covering costs',
         breakeven: '6-12 months depending on customer acquisition rate',
-        freedomTimeline: freedomData ? 
+        freedomTimeline: freedomData ?
           `Estimated ${Math.ceil((freedomData.freedom_number - freedomData.monthly_income) / (freedomData.freedom_number * 0.3))} months to reach freedom number` :
           'Calculate freedom number to determine timeline'
       },
@@ -2311,7 +2313,7 @@ app.get('/api/business-plan/:userId', (req, res) => {
 // ==================== ERROR HANDLING ====================
 
 app.use('*', (req, res) => {
-  res.status(404).json({ 
+  res.status(404).json({
     error: 'Route not found',
     message: `The route ${req.method} ${req.originalUrl} does not exist`
   });
@@ -2319,7 +2321,7 @@ app.use('*', (req, res) => {
 
 app.use((err, req, res, next) => {
   console.error('Global error:', err);
-  res.status(500).json({ 
+  res.status(500).json({
     error: 'Internal server error',
     message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
   });
@@ -2327,7 +2329,8 @@ app.use((err, req, res, next) => {
 
 // ==================== START SERVER ====================
 
-app.listen(PORT, () => {
+if (require.main === module) {
+  app.listen(PORT, () => {
   console.log(`🚀 Skill2Startup Server running on http://localhost:${PORT}`);
   console.log(`📁 Database: ${dbPath}`);
   console.log(`🤖 Groq AI: ${process.env.GROQ_API_KEY ? '✅ Connected (Llama3)' : '❌ Not configured'}`);
@@ -2363,6 +2366,7 @@ app.listen(PORT, () => {
   console.log('🎯 NOW FULLY ENHANCED WITH GROQ AI - BETTER ANALYSIS & INSIGHTS!');
   console.log('');
 });
+}
 
 process.on('SIGINT', () => {
   console.log('\n👋 Shutting down server gracefully...');
@@ -2385,3 +2389,10 @@ process.on('unhandledRejection', (reason, promise) => {
   console.error('Unhandled Rejection at:', promise, 'reason:', reason);
   process.exit(1);
 });
+
+module.exports = {
+  generateBusinessIdeas,
+  parseSimpleFormat,
+  generateGuaranteedIdeas,
+  db
+}
