@@ -1,0 +1,31 @@
+{
+  "name": "skill2startup-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Skill2Startup - AI-powered business idea generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "init-db": "node init-db.js",
+    "reset-db": "rm -f database.db && node init-db.js"
+  },
+  "keywords": [
+    "startup",
+    "business",
+    "ai",
+    "entrepreneurship",
+    "sri-lanka"
+  ],
+  "author": "Skill2Startup Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.2.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
